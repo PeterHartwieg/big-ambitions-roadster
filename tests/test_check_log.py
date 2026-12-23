@@ -127,6 +127,22 @@ class JudgeTests(unittest.TestCase):
         lines = STARTUP + ['Barrel roll to the left at 0 mph.', CONTACT, LANDED]
         self.assertEqual(statuses(judge(lines))['roll-left'], 'FAIL')
 
+    def test_corner_lines_during_a_roll_are_not_judged(self):
+        roll = ['Barrel roll to the left at 23 mph.', corner(state='UP', load=0), LANDED]
+        report = judge(STARTUP + roll)
+        self.assertEqual(statuses(report)['roll-left'], 'PASS')
+        self.assertEqual(report['checks']['corners'],
+                         {'status': 'NOT SEEN', 'detail': 'no corner line; not counted, logged during a roll: 1'})
+        self.assertEqual(statuses(judge(STARTUP + roll + [corner()]))['corners'], 'PASS')
+        self.assertEqual(judge(STARTUP + roll + [corner(state='UP')])['checks']['corners'],
+                         {'status': 'FAIL', 'detail': 'line 7: FrontLeft_Controller UP'})
+
+    def test_roll_without_landing_hides_no_corner_lines(self):
+        start = 'Barrel roll to the left at 23 mph.'
+        for lines in ([start, CONTACT, corner(state='UP')], [start, CONTACT, corner(state='UP'), start, LANDED]):
+            with self.subTest(lines=lines):
+                self.assertEqual(statuses(judge(STARTUP + lines))['corners'], 'FAIL')
+
     def test_unknown_error_and_damaged_lines_fail(self):
         for line in ('ERROR Launch mode notice: boom', 'Not active: VehicleContractSettings.X (method not found).',
                      'Launch (motors): 0-60 mph in NaN s (target 1.60 s).', corner().replace('Front', 'Front;', 1)[:90]):

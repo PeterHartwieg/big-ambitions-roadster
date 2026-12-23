@@ -8,7 +8,7 @@ version defaults to the one in ModManifest.asset; a log with several mod loads i
 at each `Version ... loading.` line and only loads of that version are judged. With
 --only, the startup and lines checks still run. A roll with a contact between its start
 and landing proves nothing about the thrusters, so it is listed but neither passes nor
-fails. Exit code: 0 all passed, 1 a check failed, 2 bad usage, 3 nothing failed but a
+fails. Corner lines between a roll's start and its landing are not judged. Exit code: 0 all passed, 1 a check failed, 2 bad usage, 3 nothing failed but a
 check was not seen. The checks cover the log only, not how the car looks or feels.
 """
 import argparse
@@ -152,10 +152,13 @@ def find_rolls(loads):
         current = None
         for line, kind, values in load:
             if kind == 'roll':
-                current = {'line': line, 'direction': values[0], 'mph': number(values[1]), 'contacts': [], 'landing': None}
+                current = {'line': line, 'direction': values[0], 'mph': number(values[1]), 'contacts': [], 'corners': [],
+                           'landing': None}
                 rolls.append(current)
             elif kind == 'contact' and current:
                 current['contacts'].append(line)
+            elif kind == 'corner' and current:
+                current['corners'].append(line)
             elif kind == 'landed':
                 if current:
                     current['landing'] = tuple(map(number, values))
@@ -199,9 +202,13 @@ def check_rolls(rolls, direction):
 
 
 def check_corners(loads):
-    problems, count, top_load, top_compression = [], 0, 0, 0
+    problems, skipped, count, top_load, top_compression = [], 0, 0, 0, 0
     for load in loads:
+        in_air = {line for roll in find_rolls([load])[0] if roll['landing'] for line in roll['corners']}
+        skipped += len(in_air)
         for line, values in pick(load, 'corner'):
+            if line in in_air:
+                continue
             count += 1
             for name, contact, force, compression, *_ in WHEEL.findall(values[5]):
                 name, force, compression = name.strip(), number(force), number(compression)
@@ -213,6 +220,8 @@ def check_corners(loads):
                 if compression >= COMPRESSION_LIMIT:
                     problems.append(f'line {line}: {name} compressed {compression:.0f}%')
     detail = f'{count} line(s), top load {top_load:.0f} N, top compression {top_compression:.0f}%' if count else 'no corner line'
+    if skipped:
+        detail += f'; not counted, logged during a roll: {skipped}'
     return result(problems, detail, bool(count))
 
 

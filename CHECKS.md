@@ -21,7 +21,7 @@ Run `python3 tools/check-log.py Player.log`. It applies the limits below and rep
 - `Plumes found: 4 rear, 2 down.`
 - `Barrel roll to the right/left at X mph.`: accepted moving starts above 2 m/s (about 4.5 mph); no start line for stopped/creeping Backslash or J presses. Capture speed and key input alongside the log for rejected starts.
 - `Barrel roll landed: peak X m, rolled Y degrees, touchdown Z m/s, W degrees off level`: peak 5.8 to 6.8 m, rolled 360, touchdown at most 5 m/s, under 10 degrees off level, 2.4 to 2.8 s in the air. A roll with a `Contact` line before its landing does not count; repeat it on a clear road.
-- `Corner:` lines: no wheel `UP`, loads under 14,000 N, compression under 70%.
+- `Corner:` lines: no wheel `UP`, loads under 14,000 N, compression under 70%. Lines logged between a roll's start and its landing do not count: the wheels are off the road.
 - No `ERROR` lines from `[Mod:Roadster]`, and none the checker does not know.
 
 ## 0.0.3 manual acceptance
