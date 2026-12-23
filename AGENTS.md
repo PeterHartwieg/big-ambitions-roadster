@@ -7,6 +7,7 @@ A mod that adds a Roadster with a thruster launch, hops and flips. Read `docs/pl
 - `unity/Roadster/`: the mod folder for the official SDK (`Assets/Mods/Roadster` once linked). Runtime and Harmony patches.
 - `unity/BuildEditor/`: editor code that generates the vehicle assets and runs the SDK packager in batch mode.
 - `tools/build-mod.sh`: the build. `--generate` re-creates the generated assets first.
+- `tools/check-log.py`: judges a `Player.log` against the log lines in `CHECKS.md`. A new or changed `Log.Info` line needs its pattern there.
 - `CHECKS.md`: the in-game checklist for the current phase.
 
 ## Rules

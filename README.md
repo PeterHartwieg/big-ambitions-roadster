@@ -24,4 +24,7 @@ Then run `python3 tools/package-release.py` to create the checksum-verified rele
 ZIP `Roadster-<version>.zip` under `build/releases` (existing archives are never overwritten).
 Add `--preview` for `Roadster-<version>-preview.zip`.
 
+After an in-game session, `python3 tools/check-log.py Player.log` judges the logged launches,
+rolls and corners against `CHECKS.md`.
+
 In-game results for 0.0.3: `docs/rig-test-0.0.3.md`.
