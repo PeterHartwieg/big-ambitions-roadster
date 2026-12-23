@@ -14,13 +14,15 @@ Use a throwaway save. The mod changes every save it loads.
 
 ## Log lines (read by the agent from Player.log)
 
+Run `python3 tools/check-log.py Player.log`. It applies the limits below and reports each check as PASS, FAIL or NOT SEEN; NOT SEEN means the session still has to do that stunt. Use `--only` for a focused session and `--json` for the evidence folder. It reads the log only: key input for rejected starts and everything under look and feel stay manual.
+
 - `Version 0.0.3 loading.`, `Vehicle registered: roadster:vehicletype_roadster`, `Active: VehicleContractSettings.SetListOfVehiclesForSale.`
 - `Launch (motors): 0-60 mph in X s`: X within 1.25 to 1.35; `Launch (nitrogen)`: within 0.57 to 0.63. Measured 1 Nov 2026 in the PC rig with the same method: 0.0.2 median 1.31 s, 0.0.3 median 1.29 s; launch code unchanged since 0.0.2, logged target stays 1.60 s.
 - `Plumes found: 4 rear, 2 down.`
 - `Barrel roll to the right/left at X mph.`: accepted moving starts above 2 m/s (about 4.5 mph); no start line for stopped/creeping Backslash or J presses. Capture speed and key input alongside the log for rejected starts.
-- `Barrel roll landed: peak X m, rolled Y degrees, touchdown Z m/s, W degrees off level`: peak about 6 m, rolled 360, touchdown at most 5 m/s, under 10 degrees off level, about 2.5 s in the air.
-- `Corner:` lines: no wheel `UP`, loads under 14,000 N, compression under about 70%.
-- No `ERROR` lines from `[Mod:Roadster]`.
+- `Barrel roll landed: peak X m, rolled Y degrees, touchdown Z m/s, W degrees off level`: peak 5.8 to 6.8 m, rolled 360, touchdown at most 5 m/s, under 10 degrees off level, 2.4 to 2.8 s in the air. A roll with a `Contact` line before its landing does not count; repeat it on a clear road.
+- `Corner:` lines: no wheel `UP`, loads under 14,000 N, compression under 70%. Lines logged between a roll's start and its landing do not count: the wheels are off the road.
+- No `ERROR` lines from `[Mod:Roadster]`, and none the checker does not know.
 
 ## 0.0.3 manual acceptance
 
