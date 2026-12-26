@@ -1,20 +1,16 @@
-# Roadster mod for Big Ambitions
+# Roadster (Big Ambitions mod)
 
-A mod that adds a Roadster with a thruster launch, hops and flips. Read `docs/plan.md` first. `CLAUDE.local.md`, if present, has the machine setup and is never committed.
+Read `docs/plan.md` for active design decisions and `CHECKS.md` for the in-game checklist.
 
-## Layout
+## Commands
+- Offline checks + Unity SDK build: `bash tools/check-all.sh` (runs `python3 -m unittest discover -s tests` including comment-ban and md-ban, plus `tools/build-mod.sh --check`).
+- Build mod: `tools/build-mod.sh` (add `--generate` to regenerate vehicle assets).
+- Package release: `python3 tools/package-release.py` (`--preview` for preview zip).
 
-- `unity/Roadster/`: the mod folder for the official SDK (`Assets/Mods/Roadster` once linked). Runtime and Harmony patches.
-- `unity/BuildEditor/`: editor code that generates the vehicle assets and runs the SDK packager in batch mode.
-- `tools/build-mod.sh`: the build. `--generate` re-creates the generated assets first.
-- `CHECKS.md`: the in-game checklist for the current phase.
-
-## Rules
-
-- Never commit game DLLs, decompiled game code, Harmony binaries or save files.
+## Constraints
+- Never commit game DLLs, decompiled game code, Harmony binaries, or save files.
 - Each Harmony patch logs one `Active` or `Not active` line at startup.
-- Every stunt logs its measured numbers (0-60 time, hop height, touchdown speed) so checks read the log, not a stopwatch.
-- Mark evidence as checked (seen in game), pending or unverified. Code reading is not a check.
-- Neutral names in shipped files: no references to any YouTube series or personal saves.
-- No code comments. Fix the problem or open an issue instead of leaving an excuse in the code. `tools/comment-ban.py` (run by the tests) allows only tool directives and the existing excuses listed in `docs/comment-excuses.md`.
-- No new markdown files unless Peter explicitly asks for one (a plan or a review); put status in the PR description or the issue. `tools/md-ban.py` (run by the tests) enforces this.
+- Every stunt logs measured telemetry (0-60 time, hop height, touchdown speed) so checks read `Player.log`.
+- Mark evidence `checked` only after an in-game run; code reading is not a check.
+- Neutral names in shipped files (no YouTube series or personal saves).
+- Enforced by `tests/`: no code comments outside directives and `docs/comment-excuses.md` (`tools/comment-ban.py`); no new `.md`/`.mdx` files unless PR is labeled `docs-approved` (`tools/md-ban.py`).
